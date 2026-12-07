@@ -1,134 +1,88 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const consentBanner = document.getElementById('consent-banner');
-    const acceptBtn = document.getElementById('consent-accept');
-    const declineBtn = document.getElementById('consent-decline');
+document.addEventListener('DOMContentLoaded', function () {
+    // ---- Banner de consentimento ----
+    var banner = document.getElementById('consent-banner');
+    var consent = window.__trackingConsent;
+    if (banner && consent !== 'granted' && consent !== 'denied') banner.hidden = false;
 
-    if (consentBanner && typeof window.__trackingConsent === 'string' && window.__trackingConsent !== 'granted' && window.__trackingConsent !== 'denied') {
-        consentBanner.hidden = false;
+    function closeBanner(granted) {
+        if (typeof window.setTrackingConsent === 'function') window.setTrackingConsent(granted);
+        if (banner) banner.hidden = true;
+    }
+    var accept = document.getElementById('consent-accept');
+    var decline = document.getElementById('consent-decline');
+    if (accept) accept.addEventListener('click', function () { closeBanner(true); });
+    if (decline) decline.addEventListener('click', function () { closeBanner(false); });
+
+    // ---- Menu mobile ----
+    var menuBtn = document.querySelector('.mobile-menu-btn');
+    var navLinks = document.querySelector('.nav-links');
+    function setMenu(open) {
+        if (!navLinks || !menuBtn) return;
+        navLinks.classList.toggle('active', open);
+        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        var icon = menuBtn.querySelector('i');
+        if (icon) { icon.classList.toggle('fa-bars', !open); icon.classList.toggle('fa-times', open); }
+    }
+    if (menuBtn) menuBtn.addEventListener('click', function () { setMenu(!navLinks.classList.contains('active')); });
+    document.querySelectorAll('.nav-links a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
+
+    // ---- Header com sombra ao rolar + barra fixa mobile ----
+    var header = document.getElementById('header');
+    var stickyCta = document.querySelector('.mobile-cta-bar');
+    function onScroll() {
+        var y = window.scrollY;
+        if (header) header.classList.toggle('scrolled', y > 50);
+        if (stickyCta) stickyCta.classList.toggle('visible', y > 400);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // ---- Animação de entrada ----
+    var reveals = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+        var obs = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (e.isIntersecting) { e.target.classList.add('active'); obs.unobserve(e.target); }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        reveals.forEach(function (el) { obs.observe(el); });
+    } else {
+        reveals.forEach(function (el) { el.classList.add('active'); });
     }
 
-    if (acceptBtn) {
-        acceptBtn.addEventListener('click', () => {
-            if (typeof window.setTrackingConsent === 'function') {
-                window.setTrackingConsent(true);
-            }
-            if (consentBanner) {
-                consentBanner.hidden = true;
-            }
-        });
-    }
+    // ---- Links de WhatsApp: origem da campanha + conversões ----
+    var source = typeof window.getAttributionSource === 'function' ? window.getAttributionSource() : '';
+    var cfg = window.__TRACKING_CONFIG || {};
 
-    if (declineBtn) {
-        declineBtn.addEventListener('click', () => {
-            if (typeof window.setTrackingConsent === 'function') {
-                window.setTrackingConsent(false);
-            }
-            if (consentBanner) {
-                consentBanner.hidden = true;
-            }
-        });
-    }
-
-    // 1. Mobile Menu Toggle
-    const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
-    const navLinks = document.querySelector('.nav-links');
-    const navItems = document.querySelectorAll('.nav-links a');
-
-    if (mobileMenuBtn) {
-        mobileMenuBtn.addEventListener('click', () => {
-            navLinks.classList.toggle('active');
-            // Toggle icon from bars to times
-            const icon = mobileMenuBtn.querySelector('i');
-            if (navLinks.classList.contains('active')) {
-                icon.classList.remove('fa-bars');
-                icon.classList.add('fa-times');
-            } else {
-                icon.classList.remove('fa-times');
-                icon.classList.add('fa-bars');
-            }
-        });
-    }
-
-    // Close mobile menu when a link is clicked
-    navItems.forEach(item => {
-        item.addEventListener('click', () => {
-            if (navLinks.classList.contains('active')) {
-                navLinks.classList.remove('active');
-                const icon = mobileMenuBtn.querySelector('i');
-                icon.classList.remove('fa-times');
-                icon.classList.add('fa-bars');
-            }
-        });
-    });
-
-    // 2. Header Box Shadow on Scroll
-    const header = document.getElementById('header');
-    window.addEventListener('scroll', () => {
-        if (window.scrollY > 50) {
-            header.style.boxShadow = '0 5px 20px rgba(0, 0, 0, 0.05)';
-            header.style.padding = '10px 0';
-        } else {
-            header.style.boxShadow = '0 1px 0 rgba(0, 0, 0, 0.05)';
-            header.style.padding = '15px 0';
+    document.querySelectorAll('a[href*="wa.me"]').forEach(function (link) {
+        // Acrescenta código de origem na mensagem (ex.: "[ref: google]") para saber de onde veio o lead
+        if (source) {
+            try {
+                var url = new URL(link.href);
+                var text = url.searchParams.get('text') || 'Olá! Gostaria de agendar uma avaliação.';
+                url.searchParams.set('text', text + ' [ref: ' + source + ']');
+                link.href = url.toString();
+            } catch (e) {}
         }
-    });
 
-    // 3. Scroll Reveal Animations (Intersection Observer)
-    const revealElements = document.querySelectorAll('.reveal');
-    
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('active');
-                observer.unobserve(entry.target); // Only animate once
-            }
-        });
-    }, {
-        root: null,
-        threshold: 0.15, // Trigger when 15% visible
-        rootMargin: '0px 0px -50px 0px'
-    });
+        link.addEventListener('click', function () {
+            var label = link.getAttribute('data-cta') || 'whatsapp';
+            var procedure = link.getAttribute('data-procedure') || document.documentElement.getAttribute('data-procedure') || '';
 
-    revealElements.forEach(el => {
-        revealObserver.observe(el);
-    });
-
-    // 4. Google Ads Conversion Tracking para Botões do WhatsApp
-    const whatsappLinks = document.querySelectorAll('a[href*="wa.me"]');
-    whatsappLinks.forEach(link => {
-        link.addEventListener('click', (event) => {
-            if (window.__trackingConsent !== 'granted') {
-                return;
-            }
-
-            const href = link.href;
-            const openInNewTab = (link.getAttribute('target') || '').toLowerCase() === '_blank';
-
-            if (typeof fbq === 'function') {
-                fbq('track', 'Contact');
-            }
-
-            if (typeof gtag === 'function') {
-                if (!openInNewTab) {
-                    event.preventDefault();
+            // Google Ads / GA4: sempre enviados; o Consent Mode decide se usa cookies ou ping anônimo.
+            if (typeof window.gtag === 'function') {
+                if (cfg.googleAdsWhatsappLabel) {
+                    gtag('event', 'conversion', { send_to: cfg.googleAdsWhatsappLabel });
                 }
-
-                gtag('event', 'conversion', {
-                    send_to: 'AW-16663688962/0lmZCJaEmY4cEILu7ok-',
-                    event_callback: () => {
-                        if (!openInNewTab) {
-                            window.location.href = href;
-                        }
-                    },
-                    event_timeout: 1500
-                });
-
-                if (!openInNewTab) {
-                    window.setTimeout(() => {
-                        window.location.href = href;
-                    }, 1700);
-                }
+                gtag('event', 'generate_lead', { method: 'whatsapp', cta: label, procedure: procedure, source: source });
+            }
+            // Meta Pixel: somente com consentimento (LGPD)
+            if (window.__trackingConsent === 'granted' && typeof window.fbq === 'function') {
+                fbq('track', 'Contact', { content_name: procedure || label });
             }
         });
     });
+
+    // ---- Ano no rodapé ----
+    document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
 });
