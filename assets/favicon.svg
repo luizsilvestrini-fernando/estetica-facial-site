@@ -1,0 +1,15 @@
+<svg viewBox="0 0 80 80" width="80" height="80" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="fgold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EAD09A"/>
+      <stop offset="50%" stop-color="#C9A764"/>
+      <stop offset="100%" stop-color="#9A783A"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="76" height="76" rx="22" fill="#1C1A17"/>
+  <rect x="5" y="5" width="70" height="70" rx="19" fill="none" stroke="url(#fgold)" stroke-width="1.8"/>
+  <circle cx="40" cy="40" r="30" fill="none" stroke="url(#fgold)" stroke-width="0.75" stroke-dasharray="2 3" opacity="0.7"/>
+  <path d="M25 22 V58 M25 22 H37 C43 22 46 25.5 46 30.5 C46 35.5 42.5 39 36.5 39 H25 M36.5 39 H39 C45.5 39 49 43 49 48.5 C49 54 45 58 38 58 H25" fill="none" stroke="url(#fgold)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M56 26.5 C53.5 23.5 49.5 22 45.5 23 C41 24 40 29 44 32.5 L51 38 C56.5 42.5 56 51.5 49.5 55.5 C45.5 58 40.5 57.5 37.5 55" fill="none" stroke="url(#fgold)" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M59 19 L60.2 22.3 L63.5 23.5 L60.2 24.7 L59 28 L57.8 24.7 L54.5 23.5 L57.8 22.3 Z" fill="url(#fgold)"/>
+</svg>
